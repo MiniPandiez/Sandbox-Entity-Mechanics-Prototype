@@ -34,6 +34,9 @@ def main():
     parser.add_argument("--output", default="output/entity_positions.png", help="Destination file for the generated plot.")
     args = parser.parse_args()
 
+    if not os.path.isfile(args.input):
+        raise SystemExit(f"Input file not found: '{args.input}'. Run the simulation first.")
+
     rows = load_final_frame(args.input)
     xs = [float(row["x"]) for row in rows]
     ys = [float(row["y"]) for row in rows]

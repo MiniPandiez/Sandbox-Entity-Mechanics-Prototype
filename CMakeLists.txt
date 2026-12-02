@@ -1,22 +1,41 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(SandboxEntityMechanicsPrototype VERSION 1.0.0 LANGUAGES CXX)
+project(SandboxEntityMechanicsPrototype VERSION 1.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_executable(sandbox_entity_mechanics
-    src/main.cpp
-    src/Simulation.cpp
-)
+option(SANDBOX_BUILD_TESTS "Build the unit tests" ON)
+option(SANDBOX_BUILD_BENCHMARKS "Build the broad-phase benchmark" OFF)
 
-target_include_directories(sandbox_entity_mechanics PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/src
-)
+function(sandbox_enable_warnings target)
+    if(MSVC)
+        target_compile_options(${target} PRIVATE /W4)
+    else()
+        target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+endfunction()
 
-if(MSVC)
-    target_compile_options(sandbox_entity_mechanics PRIVATE /W4)
-else()
-    target_compile_options(sandbox_entity_mechanics PRIVATE -Wall -Wextra -Wpedantic)
+# Simulation core, shared by the executable and the tests.
+add_library(sandbox_sim STATIC src/Simulation.cpp)
+target_include_directories(sandbox_sim PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+sandbox_enable_warnings(sandbox_sim)
+
+add_executable(sandbox_entity_mechanics src/main.cpp)
+target_link_libraries(sandbox_entity_mechanics PRIVATE sandbox_sim)
+sandbox_enable_warnings(sandbox_entity_mechanics)
+
+if(SANDBOX_BUILD_BENCHMARKS)
+    add_executable(sandbox_benchmark benchmarks/broad_phase.cpp)
+    target_link_libraries(sandbox_benchmark PRIVATE sandbox_sim)
+    sandbox_enable_warnings(sandbox_benchmark)
+endif()
+
+if(SANDBOX_BUILD_TESTS)
+    enable_testing()
+    add_executable(sandbox_tests tests/test_simulation.cpp)
+    target_link_libraries(sandbox_tests PRIVATE sandbox_sim)
+    sandbox_enable_warnings(sandbox_tests)
+    add_test(NAME simulation COMMAND sandbox_tests)
 endif()
