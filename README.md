@@ -1,15 +1,15 @@
 # Sandbox Entity Mechanics Prototype
 
-A compact gameplay simulation prototype focused on autonomous entity behavior, spatial reasoning, and collision resolution. The project emphasizes clean C++ logic over art-heavy presentation, while keeping the simulation performant enough for 500+ active agents.
+A C++ simulation of 500 autonomous entities with randomized motion, spatial collision detection, and impulse-based collision response. A Python script plots the final state.
 
 ## Features
 
-- 500 autonomous entities with randomized motion patterns
-- Spatial collision detection and resolution
-- Bitfield-driven state flags for behavior control
-- Output of simulation state to CSV for analysis and visualization
-- Python plotting utility for quick result inspection
-- CMake-based project setup for Visual Studio and CLI builds
+- 500 entities with randomized motion (`kEntityCount` in `src/main.cpp`)
+- Collision detection and impulse-based resolution (restitution 0.75)
+- Behavior flags (Alive, Bounce, Seeker, Avoidant) stored as a bitmask in one byte per entity
+- Per-frame CSV export of entity state
+- Python plotting script for the output
+- CMake project for Visual Studio and command-line builds
 
 ## Build and run
 
@@ -27,26 +27,28 @@ cmake --build build --config Release
 ./build/sandbox_entity_mechanics
 ```
 
-## Output files
+## Output
 
-The simulator writes live entity data to:
+The simulator writes entity state to:
 
 ```text
 output/entity_state.csv
 ```
 
-You can visualize the final state with Python:
+To plot the final state:
 
 ```bash
 python3 -m pip install -r requirements.txt
 python3 scripts/visualize.py --input output/entity_state.csv --output output/entity_positions.png
 ```
 
-## Project goals
+## Technical focus
 
-This prototype demonstrates:
+- Vector math for motion and trajectory updates
+- Impulse-based collision response
+- Compact per-entity storage with bitmask state flags
+- Separation of simulation logic from output and plotting
 
-- linear algebra for motion and trajectory simulation
-- collision response using simple impulse-based resolution
-- optimized memory usage via compact entity storage
-- clean, modular gameplay logic suitable for a portfolio project
+## License
+
+See [LICENSE](LICENSE).
