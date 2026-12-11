@@ -38,3 +38,13 @@ jobs:
           pip install -r requirements.txt
           python scripts/visualize.py --input output/entity_state.csv --output output/entity_positions.png
           test -s output/entity_positions.png
+  path-planning-benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSANDBOX_BUILD_BENCHMARKS=ON
+          cmake --build build
+      - name: A* versus Dijkstra on a warehouse map
+        run: ./build/path_planning_benchmark | tee -a "$GITHUB_STEP_SUMMARY"

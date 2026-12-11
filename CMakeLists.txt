@@ -18,7 +18,7 @@ function(sandbox_enable_warnings target)
 endfunction()
 
 # Simulation core, shared by the executable and the tests.
-add_library(sandbox_sim STATIC src/Simulation.cpp)
+add_library(sandbox_sim STATIC src/Simulation.cpp src/Pathfinding.cpp)
 target_include_directories(sandbox_sim PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 sandbox_enable_warnings(sandbox_sim)
 
@@ -30,6 +30,10 @@ if(SANDBOX_BUILD_BENCHMARKS)
     add_executable(sandbox_benchmark benchmarks/broad_phase.cpp)
     target_link_libraries(sandbox_benchmark PRIVATE sandbox_sim)
     sandbox_enable_warnings(sandbox_benchmark)
+
+    add_executable(path_planning_benchmark benchmarks/path_planning.cpp)
+    target_link_libraries(path_planning_benchmark PRIVATE sandbox_sim)
+    sandbox_enable_warnings(path_planning_benchmark)
 endif()
 
 if(SANDBOX_BUILD_TESTS)
@@ -38,4 +42,9 @@ if(SANDBOX_BUILD_TESTS)
     target_link_libraries(sandbox_tests PRIVATE sandbox_sim)
     sandbox_enable_warnings(sandbox_tests)
     add_test(NAME simulation COMMAND sandbox_tests)
+
+    add_executable(pathfinding_tests tests/test_pathfinding.cpp)
+    target_link_libraries(pathfinding_tests PRIVATE sandbox_sim)
+    sandbox_enable_warnings(pathfinding_tests)
+    add_test(NAME pathfinding COMMAND pathfinding_tests)
 endif()
